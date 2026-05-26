@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ProviderRoutes = void 0;
+const express_1 = require("express");
+const provider_controller_1 = require("./provider.controller");
+const auth_1 = require("../../middlewares/auth");
+const router = (0, express_1.Router)();
+router.get("/", provider_controller_1.ProviderController.getAllProviders);
+router.get("/:id", provider_controller_1.ProviderController.getProviderById);
+router.get("/me/profile", auth_1.authenticate, (0, auth_1.requireRole)("provider"), provider_controller_1.ProviderController.getMyProfile);
+router.patch("/me/profile", auth_1.authenticate, (0, auth_1.requireRole)("provider"), provider_controller_1.ProviderController.updateMyProfile);
+exports.ProviderRoutes = router;

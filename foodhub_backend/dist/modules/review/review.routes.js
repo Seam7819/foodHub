@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ReviewRoutes = void 0;
+const express_1 = require("express");
+const review_controller_1 = require("./review.controller");
+const auth_1 = require("../../middlewares/auth");
+const router = (0, express_1.Router)();
+router.get("/:mealId", review_controller_1.ReviewController.getMealReviews);
+router.post("/", auth_1.authenticate, (0, auth_1.requireRole)("customer"), review_controller_1.ReviewController.createReview);
+exports.ReviewRoutes = router;

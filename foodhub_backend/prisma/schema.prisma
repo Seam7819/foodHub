@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  customer
+  provider
+  admin
+}
+
+enum OrderStatus {
+  PLACED
+  PREPARING
+  READY
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(customer)
+  phone     String?
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  providerProfile ProviderProfile?
+  orders          Order[]
+  reviews         Review[]
+}
+
+model ProviderProfile {
+  id          String  @id @default(uuid())
+  userId      String  @unique
+  description String?
+  address     String?
+  image       String?
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  meals       Meal[]
+}
+
+model Category {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  emoji       String?
+  description String?
+  meals Meal[]
+}
+
+model Meal {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  price       Float
+  image       String?
+  isAvailable Boolean  @default(true)
+  categoryId  String?
+  providerId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category   Category?       @relation(fields: [categoryId], references: [id])
+  provider   ProviderProfile @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+  reviews    Review[]
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  customerId      String
+  status          OrderStatus @default(PLACED)
+  total           Float
+  deliveryAddress String
+  note            String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  customer        User        @relation(fields: [customerId], references: [id])
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id      String @id @default(uuid())
+  orderId String
+  mealId  String
+  qty     Int
+  price   Float
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  meal    Meal   @relation(fields: [mealId], references: [id])
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  customerId String
+  mealId     String
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+  customer   User     @relation(fields: [customerId], references: [id])
+  meal       Meal     @relation(fields: [mealId], references: [id])
+}
+
+
+
+
+
+
+
+
+
+
+
+
